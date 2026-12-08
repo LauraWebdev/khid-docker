@@ -2,6 +2,7 @@ const axios = require('axios');
 const cheerio = require('cheerio');
 const {getAlbumUrl, getAlbumSlug} = require("./getAlbumUrl");
 const {getImport} = require("./importStore");
+const {KhinsiderBlockedError, isCloudflareChallenge} = require("./khinsiderBlockedError");
 
 const REQUEST_TIMEOUT = process.env.REQUEST_TIMEOUT || 30000;
 
@@ -91,6 +92,10 @@ async function getSoundtrackMeta(urlOrSlug) {
 
         return soundtrack;
     } catch (error) {
+        if (isCloudflareChallenge(error)) {
+            console.error(`[GetSoundtrackMeta] Blocked by a Cloudflare challenge on khinsider (HTTP ${error.response.status})`);
+            throw new KhinsiderBlockedError();
+        }
         console.error(`[GetSoundtrackMeta] Error: ${error.message}`);
         return null;
     }

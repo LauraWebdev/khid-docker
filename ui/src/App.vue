@@ -12,6 +12,7 @@
             <SoundtrackMetadataForm
                 @soundtrack-changed="onSoundtrackChanged"
                 @soundtrack-loaded="onSoundtrackLoaded"
+                @soundtrack-blocked="browserImportOpen = true"
             />
             <SoundtrackMetadata
                 :soundtrack="soundtrack"
