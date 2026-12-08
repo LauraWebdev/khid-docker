@@ -1,12 +1,27 @@
 const axios = require('axios');
 const cheerio = require('cheerio');
-const {getAlbumUrl} = require("./getAlbumUrl");
+const {getAlbumUrl, getAlbumSlug} = require("./getAlbumUrl");
+const {getImport} = require("./importStore");
+const {KhinsiderBlockedError, isCloudflareChallenge} = require("./khinsiderBlockedError");
 
 const REQUEST_TIMEOUT = process.env.REQUEST_TIMEOUT || 30000;
 
 async function getSoundtrackMeta(urlOrSlug) {
     console.log(`[GetSoundtrackMeta] ${urlOrSlug}`);
     const albumUrl = getAlbumUrl(urlOrSlug);
+
+    // Use the browser import if there is one
+    const imported = getImport(getAlbumSlug(urlOrSlug));
+    if (imported) {
+        console.log(`[GetSoundtrackMeta] Using browser import: ${imported.title}`);
+        return {
+            url: imported.url,
+            title: imported.title,
+            slug: imported.slug,
+            formats: imported.formats,
+            songs: imported.songs,
+        };
+    }
 
     try {
         // Fetch the album webpage
@@ -77,6 +92,10 @@ async function getSoundtrackMeta(urlOrSlug) {
 
         return soundtrack;
     } catch (error) {
+        if (isCloudflareChallenge(error)) {
+            console.error(`[GetSoundtrackMeta] Blocked by a Cloudflare challenge on khinsider (HTTP ${error.response.status})`);
+            throw new KhinsiderBlockedError();
+        }
         console.error(`[GetSoundtrackMeta] Error: ${error.message}`);
         return null;
     }

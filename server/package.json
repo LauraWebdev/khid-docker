@@ -1,6 +1,6 @@
 {
   "name": "server",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "main": "app.js",
   "scripts": {
     "start": "node ./app.js",
@@ -10,19 +10,21 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
-    "axios": "^1.7.9",
-    "cheerio": "^1.0.0",
-    "cors": "^2.8.5",
-    "express": "^4.21.2",
+    "axios": "^1.22.0",
+    "cheerio": "^1.2.0",
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
     "express-list-endpoints": "^7.1.1",
+    "fflate": "^0.8.4",
     "ffmetadata": "^1.7.0",
-    "ffmpeg-static": "^5.2.0",
-    "jsdom": "^26.0.0",
-    "music-metadata": "^10.6.5",
+    "ffmpeg-static": "^5.3.0",
     "wanakana": "^5.3.1"
   },
   "devDependencies": {
-    "cross-env": "^7.0.3",
-    "nodemon": "^3.1.9"
+    "cross-env": "^10.1.0",
+    "nodemon": "^3.1.14"
+  },
+  "allowScripts": {
+    "ffmpeg-static": true
   }
 }

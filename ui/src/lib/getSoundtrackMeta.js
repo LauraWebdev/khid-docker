@@ -1,5 +1,7 @@
 import {API_BASE_URL} from "../../env.js";
 
+export class KhinsiderBlockedError extends Error {}
+
 async function getSoundtrackMeta(urlOrSlug) {
     let response = await fetch(API_BASE_URL + '/api/soundtrack/', {
         method: 'POST',
@@ -14,9 +16,11 @@ async function getSoundtrackMeta(urlOrSlug) {
 
     if (json?.status === 200) {
         return json.data;
-    } else {
-        return false;
     }
+    if (json?.status === 403) {
+        throw new KhinsiderBlockedError(json.message);
+    }
+    return false;
 }
 
 export default getSoundtrackMeta;

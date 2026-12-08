@@ -1,5 +1,5 @@
 # Use the official Node.js image as the base image
-FROM node:22
+FROM node:24
 
 # Set working directory
 WORKDIR /usr/src/app/server
@@ -8,6 +8,9 @@ WORKDIR /usr/src/app/server
 COPY ./server/package.json ./server/package-lock.json ./
 RUN npm install
 COPY ./server ./
+
+# Copy browser extension sources
+COPY ./extension /usr/src/app/extension
 
 # Build and install Vue frontend
 WORKDIR /usr/src/app/ui
