@@ -33,28 +33,14 @@ class DownloadQueue {
                 continue;
             }
 
-            let response = await axios.get(currentItem.url, {
-                timeout: REQUEST_TIMEOUT
-            });
-            let html = response.data;
-            let $ = cheerio.load(html);
-
-            let downloadLink = null;
-            let allLinks = $("#pageContent").find("a");
-            allLinks.each((_, element) => {
-                let link = $(element).attr('href');
-                if(link !== undefined && link !== null && link.endsWith(currentItem.format)) {
-                    downloadLink = link;
-                }
-            });
-
-            if(downloadLink === null) {
-                console.error(`[DownloadQueue] Download link not found for ${currentItem.album} - ${currentItem.title}`);
-                currentItem.state = 'failed';
-                continue;
-            }
-
             try {
+                const downloadLink = await this.findDownloadLink(currentItem);
+                if(downloadLink === null) {
+                    console.error(`[DownloadQueue] Download link not found for ${currentItem.album} - ${currentItem.title}`);
+                    currentItem.state = 'failed';
+                    continue;
+                }
+
                 let downloadPath = path.join(soundtrackDir, `${sanitizeFilename(currentItem.title)}.${currentItem.format}`);
                 let downloadResponse = await axios({
                     method: 'get',
@@ -133,6 +119,23 @@ class DownloadQueue {
 
         this.isRunning = false;
         console.log("[DownloadQueue] Queue finished");
+    }
+
+    // Read the download link from the song page
+    async findDownloadLink(item) {
+        const response = await axios.get(item.url, {
+            timeout: REQUEST_TIMEOUT
+        });
+        const $ = cheerio.load(response.data);
+
+        let downloadLink = null;
+        $("#pageContent").find("a").each((_, element) => {
+            const link = $(element).attr('href');
+            if(link !== undefined && link !== null && link.endsWith(item.format)) {
+                downloadLink = link;
+            }
+        });
+        return downloadLink;
     }
 
     getQueued() {
