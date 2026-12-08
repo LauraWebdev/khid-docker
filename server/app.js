@@ -25,7 +25,7 @@ app.get('/api/', (req, res) => {
 
 // UI
 app.use(express.static(path.join(__dirname, '../ui/dist')));
-app.get('*', (req, res) => {
+app.get('/{*splat}', (req, res) => {
     res.sendFile(path.join(__dirname, '../ui/dist/index.html'));
 });
 

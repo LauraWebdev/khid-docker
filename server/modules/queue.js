@@ -3,7 +3,6 @@ const path = require("node:path");
 const axios = require("axios");
 const cheerio = require("cheerio");
 const sanitizeFilename = require("./sanitizeFilename");
-const { loadMusicMetadata } = require('music-metadata');
 const ffmpegPath = require('ffmpeg-static');
 const ffmetadata = require("ffmetadata");
 
