@@ -11,6 +11,8 @@ console.info(`[KHID WebUI] OUTPUT_DIR: ${OUTPUT_DIR}`);
 console.info(`[KHID WebUI] REQUEST_TIMEOUT: ${REQUEST_TIMEOUT}`);
 
 const app = express();
+// Trust X-Forwarded-* headers from a reverse proxy
+app.set('trust proxy', true);
 app.use(express.json({
     limit: '50mb'
 }));

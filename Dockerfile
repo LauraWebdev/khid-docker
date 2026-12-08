@@ -9,6 +9,9 @@ COPY ./server/package.json ./server/package-lock.json ./
 RUN npm install
 COPY ./server ./
 
+# Copy browser extension sources
+COPY ./extension /usr/src/app/extension
+
 # Build and install Vue frontend
 WORKDIR /usr/src/app/ui
 COPY ./ui/package.json ./ui/package-lock.json ./

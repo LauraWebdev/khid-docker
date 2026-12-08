@@ -1,5 +1,6 @@
 const express = require('express');
 const {saveImport, InvalidImportError} = require("../../modules/importStore");
+const {BROWSERS, buildExtensionZip, buildBookmarklet, getKhidUrl} = require("../../modules/browserImporter");
 const Router = express.Router;
 
 const router = new Router();
@@ -25,6 +26,30 @@ router.post('/', (req, res) => {
         }
         throw error;
     }
+});
+
+router.get('/bookmarklet', (req, res) => {
+    res.json({
+        status: 200,
+        data: {
+            href: buildBookmarklet(getKhidUrl(req)),
+        }
+    });
+});
+
+router.get('/extension/:browser', (req, res) => {
+    const browser = req.params.browser;
+    if (!BROWSERS.includes(browser)) {
+        return res.status(404).json({
+            status: 404,
+            message: `Unknown browser, use one of: ${BROWSERS.join(', ')}`
+        });
+    }
+
+    const zip = buildExtensionZip(browser, getKhidUrl(req));
+    res.set('Content-Type', 'application/zip');
+    res.attachment(`khid-extension-${browser}.zip`);
+    res.send(zip);
 });
 
 module.exports = router;
