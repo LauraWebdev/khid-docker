@@ -1,12 +1,18 @@
 const axios = require('axios');
 const cheerio = require('cheerio');
-const {getAlbumUrl} = require("./getAlbumUrl");
+const {getAlbumUrl, getAlbumSlug} = require("./getAlbumUrl");
+const {getImport} = require("./importStore");
 
 const REQUEST_TIMEOUT = process.env.REQUEST_TIMEOUT || 30000;
 
 async function getSoundtrackCovers(urlOrSlug) {
     console.log(`[GetSoundtrackCovers] ${urlOrSlug}`);
     const albumUrl = getAlbumUrl(urlOrSlug);
+
+    const imported = getImport(getAlbumSlug(urlOrSlug));
+    if (imported) {
+        return imported.covers;
+    }
 
     try {
         // Fetch the album webpage

@@ -34,7 +34,7 @@ class DownloadQueue {
             }
 
             try {
-                const downloadLink = await this.findDownloadLink(currentItem);
+                const downloadLink = currentItem.downloadUrl ?? await this.findDownloadLink(currentItem);
                 if(downloadLink === null) {
                     console.error(`[DownloadQueue] Download link not found for ${currentItem.album} - ${currentItem.title}`);
                     currentItem.state = 'failed';
@@ -212,6 +212,7 @@ class DownloadQueue {
                 slug: newItem.slug,
                 format: newItem.format,
                 url: song.url,
+                downloadUrl: song.files?.[newItem.format] ?? null,
                 title: song.title,
                 overrideArtist: newItem.overrides.artist,
                 overrideGenre: newItem.overrides.genre,
